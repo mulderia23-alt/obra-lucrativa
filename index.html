@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Obra Lucrativa — Descubra quanto você perde em cada obra</title>
+<meta name="description" content="Responda 8 perguntas rápidas e descubra quanto fica na mesa em cada orçamento. App Obra Lucrativa: orçamento profissional com material, mão de obra e margem separados.">
+<style>
+:root{
+  --fundo:#faf6ef; --papel:#fffdf8; --tinta:#1c2430; --tinta-suave:#4a5468;
+  --laranja:#e86a10; --laranja-escuro:#c2540a; --amarelo:#f5b301;
+  --verde:#1e8e4f; --vermelho:#c0392b; --linha:#e8dfd0;
+  --escuro:#141b26; --escuro2:#1e2938;
+  --raio:18px; --sombra:0 10px 30px rgba(28,36,48,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--fundo);color:var(--tinta);line-height:1.55;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+@media(min-width:900px){.wrap{max-width:640px}}
+
+/* ---------- telas do funil ---------- */
+html.js .tela{display:none}
+html.js .tela.ativa{display:block;animation:entrar .35s ease both}
+@keyframes entrar{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tela{padding:26px 0 56px;min-height:100svh}
+
+/* ---------- selo / capa ---------- */
+.selo{display:inline-flex;align-items:center;gap:7px;background:#fff3e2;color:var(--laranja-escuro);border:1.5px solid #f3cf9f;font-weight:700;font-size:.8rem;padding:6px 14px;border-radius:999px;letter-spacing:.02em}
+.selo .ponto{width:8px;height:8px;border-radius:50%;background:var(--laranja)}
+h1{font-size:2.05rem;line-height:1.14;font-weight:850;letter-spacing:-.02em;margin:16px 0 12px}
+h1 .destaque{color:var(--laranja);background:linear-gradient(transparent 62%,#ffe1b8 62%)}
+.sub{font-size:1.06rem;color:var(--tinta-suave)}
+.btn{display:block;width:100%;text-align:center;background:linear-gradient(180deg,#f57d1c,var(--laranja));color:#fff;font-weight:850;font-size:1.12rem;letter-spacing:.02em;border:none;border-radius:16px;padding:18px 20px;text-decoration:none;box-shadow:0 8px 20px rgba(232,106,16,.35);transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(232,106,16,.42)}
+.btn:active{transform:translateY(0)}
+.btn-verde{background:linear-gradient(180deg,#27a75e,var(--verde));box-shadow:0 8px 20px rgba(30,142,79,.35)}
+.micro{text-align:center;color:var(--tinta-suave);font-size:.88rem;margin-top:12px}
+.micro b{color:var(--tinta)}
+.capa-cta{margin-top:26px}
+
+/* ---------- mockup celular em CSS ---------- */
+.celular{width:min(300px,86vw);margin:30px auto 6px;background:var(--escuro);border-radius:38px;padding:11px;box-shadow:0 24px 50px rgba(20,27,38,.35);position:relative}
+.celular::before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:96px;height:20px;background:var(--escuro);border-radius:0 0 14px 14px;z-index:2}
+.tela-app{background:var(--papel);border-radius:29px;overflow:hidden}
+.app-topo{background:linear-gradient(135deg,var(--escuro2),var(--escuro));color:#fff;padding:30px 18px 14px}
+.app-topo .marca{font-size:.72rem;font-weight:800;letter-spacing:.14em;color:var(--amarelo);text-transform:uppercase}
+.app-topo .titulo{font-size:1.12rem;font-weight:800;margin-top:2px}
+.app-topo .cliente{font-size:.8rem;color:#c6d0de}
+.app-corpo{padding:14px 16px 16px;font-size:.86rem}
+.app-grupo{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--laranja-escuro);margin:12px 0 6px}
+.app-grupo:first-child{margin-top:0}
+.app-linha{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--linha)}
+.app-linha span:first-child{color:var(--tinta-suave)}
+.app-linha b{white-space:nowrap}
+.app-subtotal{display:flex;justify-content:space-between;padding:7px 0 2px;font-weight:800}
+.app-total{margin-top:13px;background:#eaf6ee;border:1.5px solid #bfe6cc;border-radius:13px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center}
+.app-total small{display:block;color:var(--tinta-suave);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.app-total .valor{font-size:1.28rem;font-weight:850;color:var(--verde)}
+.app-enviar{margin-top:12px;background:var(--verde);color:#fff;text-align:center;font-weight:800;border-radius:12px;padding:11px;font-size:.92rem}
+.legenda-mockup{text-align:center;color:var(--tinta-suave);font-size:.85rem;margin-top:10px}
+
+/* ---------- perguntas ---------- */
+.progresso-topo{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.btn-voltar{background:#fff;border:1.5px solid var(--linha);border-radius:999px;width:40px;height:40px;font-size:1.05rem;color:var(--tinta);flex:none;display:grid;place-items:center}
+.progresso-texto{font-size:.85rem;font-weight:700;color:var(--tinta-suave)}
+.barra{height:10px;background:#eee3d2;border-radius:999px;overflow:hidden;margin:10px 0 30px}
+.barra>div{height:100%;background:linear-gradient(90deg,var(--amarelo),var(--laranja));border-radius:999px;transition:width .45s ease;width:0}
+.pergunta{font-size:1.55rem;line-height:1.25;font-weight:850;letter-spacing:-.01em;margin-bottom:22px}
+.opcoes{display:grid;gap:12px}
+.opcao{display:flex;align-items:center;gap:14px;text-align:left;background:var(--papel);border:2px solid var(--linha);border-radius:var(--raio);padding:17px 18px;font-size:1.04rem;font-weight:650;color:var(--tinta);transition:border-color .15s,background .15s,transform .15s;width:100%}
+.opcao:hover{border-color:var(--laranja);transform:translateY(-1px)}
+.opcao .icone{flex:none;width:42px;height:42px;border-radius:12px;background:#fff3e2;display:grid;place-items:center;font-size:1.25rem}
+.opcao.escolhida{border-color:var(--laranja);background:#fff6ea}
+.opcao .seta{margin-left:auto;color:#c9b896;font-weight:800}
+
+/* ---------- história ---------- */
+.historia-card{background:var(--papel);border:1.5px solid var(--linha);border-radius:22px;padding:24px 22px;box-shadow:var(--sombra)}
+.historia-card h2{font-size:1.5rem;line-height:1.25;font-weight:850;margin-bottom:12px}
+.historia-card p{color:var(--tinta-suave);margin-bottom:12px}
+.historia-card p b{color:var(--tinta)}
+.frase-virada{background:var(--escuro);color:#fff;border-radius:18px;padding:20px 22px;font-size:1.13rem;font-weight:750;line-height:1.45;margin:22px 0}
+.frase-virada .destaque{color:var(--amarelo)}
+.nota-honesta{font-size:.8rem;color:#8a94a6;text-align:center;margin-top:14px}
+
+/* ---------- carregando ---------- */
+.carregando{text-align:center;padding-top:12vh}
+.girando{width:74px;height:74px;margin:0 auto 24px;border-radius:50%;border:8px solid #f0e2cc;border-top-color:var(--laranja);animation:girar .9s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+.carregando h2{font-size:1.55rem;font-weight:850;margin-bottom:22px}
+.checklist{list-style:none;text-align:left;max-width:340px;margin:0 auto;display:grid;gap:13px;font-size:1rem;color:var(--tinta-suave)}
+.checklist li{display:flex;gap:11px;align-items:center;opacity:.35;transition:opacity .3s}
+.checklist li .marca{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #d9cbae;display:grid;place-items:center;font-size:.8rem;color:#fff;font-weight:900}
+.checklist li.feito{opacity:1;color:var(--tinta);font-weight:650}
+.checklist li.feito .marca{background:var(--verde);border-color:var(--verde)}
+
+/* ---------- diagnóstico ---------- */
+.diag-topo{text-align:center}
+.diag-topo h2{font-size:1.7rem;font-weight:850;line-height:1.22;margin:14px 0 8px}
+.diag-topo p{color:var(--tinta-suave)}
+.diag-numeros{display:grid;gap:12px;margin:24px 0}
+.diag-num{background:var(--papel);border:1.5px solid var(--linha);border-radius:var(--raio);padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.diag-num small{display:block;color:var(--tinta-suave);font-weight:700;font-size:.82rem}
+.diag-num .faixa{font-size:1.32rem;font-weight:850;color:var(--vermelho);white-space:nowrap}
+.diag-num.ano{background:var(--escuro);border-color:var(--escuro)}
+.diag-num.ano small{color:#c6d0de}
+.diag-num.ano b{color:#fff}
+.diag-num.ano .faixa{color:#ffb25e;font-size:1.22rem;text-align:right}
+h3.bloco{font-size:1.2rem;font-weight:850;margin:28px 0 14px}
+.escape{display:grid;gap:16px}
+.escape-item .rotulo{display:flex;justify-content:space-between;font-size:.95rem;font-weight:700;margin-bottom:6px}
+.escape-item .rotulo span:last-child{color:var(--vermelho)}
+.escape-barra{height:14px;background:#eee3d2;border-radius:999px;overflow:hidden}
+.escape-barra>div{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#e8a13a,var(--vermelho));transition:width 1s ease}
+.escape-item p{font-size:.88rem;color:var(--tinta-suave);margin-top:5px}
+.estimativa{font-size:.82rem;color:#8a94a6;margin-top:18px;text-align:center}
+
+/* ---------- oferta ---------- */
+.oferta{padding-bottom:110px}
+.secao{padding:38px 0 6px}
+.secao h2{font-size:1.65rem;font-weight:850;line-height:1.22;letter-spacing:-.01em;margin-bottom:12px;text-align:center}
+.secao .intro{text-align:center;color:var(--tinta-suave);margin-bottom:22px}
+.passos{display:grid;gap:14px}
+.passo{display:flex;gap:16px;background:var(--papel);border:1.5px solid var(--linha);border-radius:var(--raio);padding:19px}
+.passo .numero{flex:none;width:44px;height:44px;border-radius:50%;background:var(--laranja);color:#fff;font-weight:850;font-size:1.2rem;display:grid;place-items:center}
+.passo h3{font-size:1.08rem;font-weight:800;margin-bottom:3px}
+.passo p{color:var(--tinta-suave);font-size:.96rem}
+.antes-depois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:430px){.antes-depois{grid-template-columns:1fr}}
+.ad-card{border-radius:var(--raio);padding:19px;border:1.5px solid}
+.ad-card.antes{background:#fdf0ec;border-color:#f2c9bd}
+.ad-card.depois{background:#eaf6ee;border-color:#bfe6cc}
+.ad-card h3{font-size:1rem;font-weight:850;margin-bottom:11px}
+.ad-card ul{list-style:none;display:grid;gap:9px;font-size:.94rem}
+.comparativo{display:grid;gap:12px}
+.comp-col{border-radius:var(--raio);padding:20px;border:1.5px solid}
+.comp-col.sem{background:#fdf0ec;border-color:#f2c9bd}
+.comp-col.com{background:var(--escuro);border-color:var(--escuro);color:#fff}
+.comp-col h3{font-size:1.08rem;font-weight:850;margin-bottom:13px}
+.comp-col ul{list-style:none;display:grid;gap:10px;font-size:.96rem}
+.comp-col.com li b{color:var(--amarelo)}
+.dor-lista{display:grid;gap:12px}
+.dor-item{display:flex;gap:13px;background:var(--papel);border:1.5px solid var(--linha);border-radius:var(--raio);padding:16px 18px}
+.dor-item .icone{font-size:1.3rem;flex:none}
+.dor-item b{display:block}
+.dor-item p{color:var(--tinta-suave);font-size:.94rem}
+.funcoes{display:grid;gap:12px}
+.funcao{display:flex;gap:14px;background:var(--papel);border:1.5px solid var(--linha);border-radius:var(--raio);padding:18px}
+.funcao .icone{flex:none;width:46px;height:46px;border-radius:13px;background:#fff3e2;display:grid;place-items:center;font-size:1.35rem}
+.funcao h3{font-size:1.04rem;font-weight:800}
+.funcao p{color:var(--tinta-suave);font-size:.94rem}
+.etiqueta-incluso{display:inline-block;background:var(--verde);color:#fff;font-size:.68rem;font-weight:850;letter-spacing:.07em;padding:2px 9px;border-radius:999px;vertical-align:2px;margin-left:6px;text-transform:uppercase}
+.preco-card{background:var(--escuro);color:#fff;border-radius:24px;padding:26px 22px;box-shadow:var(--sombra)}
+.preco-card h2{color:#fff}
+.stack-linha{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed #33445c;font-size:.98rem}
+.stack-linha .valor-riscado{color:#9fb0c4;text-decoration:line-through;white-space:nowrap}
+.stack-total{display:flex;justify-content:space-between;padding:14px 0 4px;font-weight:800;color:#c6d0de}
+.stack-total .valor-riscado{text-decoration:line-through}
+.preco-final{text-align:center;margin:16px 0 6px}
+.preco-final small{color:#c6d0de;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.78rem}
+.preco-final .preco{font-size:3.1rem;font-weight:900;line-height:1.05;color:var(--amarelo)}
+.preco-final p{color:#c6d0de;font-size:.95rem}
+.preco-card .micro{color:#9fb0c4}
+.preco-card .micro b{color:#fff}
+.garantia{display:flex;gap:16px;align-items:center;background:#eaf6ee;border:1.5px solid #bfe6cc;border-radius:var(--raio);padding:20px}
+.garantia .escudo{font-size:2.5rem;flex:none}
+.garantia h3{font-size:1.1rem;font-weight:850}
+.garantia p{color:var(--tinta-suave);font-size:.95rem}
+.faq{display:grid;gap:11px}
+.faq-item{background:var(--papel);border:1.5px solid var(--linha);border-radius:15px;overflow:hidden}
+.faq-pergunta{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;background:none;border:none;padding:17px 18px;font-weight:750;font-size:1rem;color:var(--tinta)}
+.faq-pergunta .mais{flex:none;width:28px;height:28px;border-radius:50%;background:#fff3e2;color:var(--laranja-escuro);display:grid;place-items:center;font-weight:900;transition:transform .3s}
+.faq-item.aberta .mais{transform:rotate(45deg)}
+.faq-resposta{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.faq-resposta p{padding:0 18px 18px;color:var(--tinta-suave);font-size:.96rem}
+.rodape{text-align:center;color:#8a94a6;font-size:.82rem;padding:34px 0 8px}
+.barra-fixa{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,248,.96);backdrop-filter:blur(8px);border-top:1.5px solid var(--linha);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:50;transform:translateY(110%);transition:transform .35s ease}
+.barra-fixa.visivel{transform:none}
+.barra-fixa .interno{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.barra-fixa .preco-mini{flex:none}
+.barra-fixa .preco-mini small{display:block;color:var(--tinta-suave);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.barra-fixa .preco-mini b{font-size:1.3rem}
+.barra-fixa .btn{padding:15px 14px;font-size:1rem}
+
+/* animação ao rolar */
+.revelar{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.revelar.visivel{opacity:1;transform:none}
+html:not(.js) .revelar{opacity:1;transform:none}
+html:not(.js) .barra-fixa{display:none}
+html:not(.js) .faq-resposta{max-height:none}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+  .revelar{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. CAPA ============ -->
+<section class="tela ativa" id="tela-capa">
+  <div class="wrap">
+    <span class="selo"><span class="ponto"></span> TESTE RÁPIDO PARA PEDREIROS</span>
+    <h1>Você tá <span class="destaque">perdendo dinheiro</span> em cada obra cobrando de cabeça</h1>
+    <p class="sub">Responde 8 perguntas rápidas e descobre quanto fica na mesa em cada orçamento — e como montar orçamento profissional em 1 minuto, descrevendo a obra no aplicativo.</p>
+
+    <div class="capa-cta">
+      <button class="btn" data-ir="pergunta-1">COMEÇAR O TESTE →</button>
+      <p class="micro"><b>Sem cadastro</b> · resultado na hora · leva menos de 1 minuto</p>
+    </div>
+
+    <div class="celular" role="img" aria-label="Exemplo de orçamento detalhado no celular: reforma de banheiro com material separado, mão de obra visível e total de 8 mil 450 reais">
+      <div class="tela-app">
+        <div class="app-topo">
+          <div class="marca">Obra Lucrativa</div>
+          <div class="titulo">Orçamento — Reforma de banheiro</div>
+          <div class="cliente">Para: Dona Marta · válido por 15 dias</div>
+        </div>
+        <div class="app-corpo">
+          <div class="app-grupo">Material</div>
+          <div class="app-linha"><span>Revestimento e piso</span><b>R$ 1.850,00</b></div>
+          <div class="app-linha"><span>Cimento e argamassa</span><b>R$ 880,00</b></div>
+          <div class="app-linha"><span>Areia e rejunte</span><b>R$ 380,00</b></div>
+          <div class="app-linha"><span>Parte hidráulica</span><b>R$ 690,00</b></div>
+          <div class="app-subtotal"><span>Material separado</span><span>R$ 3.800,00</span></div>
+          <div class="app-grupo">Mão de obra</div>
+          <div class="app-linha"><span>Pedreiro + ajudante (6 dias)</span><b>R$ 4.200,00</b></div>
+          <div class="app-linha"><span>Margem e imprevistos</span><b>R$ 450,00</b></div>
+          <div class="app-total">
+            <div><small>Total da obra</small><span class="valor">R$ 8.450,00</span></div>
+            <div aria-hidden="true" style="font-size:1.5rem">🧱</div>
+          </div>
+          <div class="app-enviar">Enviar orçamento no WhatsApp</div>
+        </div>
+      </div>
+    </div>
+    <p class="legenda-mockup">Material separado, mão de obra visível e total fechado — sem esquecer nada.</p>
+  </div>
+</section>
+
+<!-- ============ 2. PERGUNTAS (geradas pelo roteiro) ============ -->
+<div id="perguntas"></div>
+
+<!-- ============ 3. HISTÓRIA ============ -->
+<section class="tela" id="tela-historia">
+  <div class="wrap">
+    <span class="selo"><span class="ponto"></span> ANTES DE CONTINUAR…</span>
+    <div class="historia-card" style="margin-top:16px">
+      <h2>Conheça o Ronaldo, pedreiro há 14 anos</h2>
+      <p>O Ronaldo sempre foi bom de obra — o problema era o orçamento. Ele <b>chutava o preço de cabeça</b>, mandava um valor seco no WhatsApp e torcia para o cliente aceitar.</p>
+      <p>Quase toda obra tinha uma surpresa: faltava material que ele esqueceu de contar, o ajudante ficava mais dias do que o previsto e o imprevisto saía <b>do bolso dele</b>. No fim do mês, tinha trabalhado muito e sobrado pouco.</p>
+      <p>A virada foi simples: ele passou a mandar o orçamento <b>detalhado, item por item</b> — material separado, mão de obra visível, total fechado. Olha como fica:</p>
+    </div>
+
+    <div class="celular" role="img" aria-label="Exemplo de orçamento detalhado: muro de 20 metros com material separado, mão de obra visível e total de 5 mil 440 reais">
+      <div class="tela-app">
+        <div class="app-topo">
+          <div class="marca">Obra Lucrativa</div>
+          <div class="titulo">Orçamento — Muro de 20 metros</div>
+          <div class="cliente">Para: Seu Jorge · válido por 15 dias</div>
+        </div>
+        <div class="app-corpo">
+          <div class="app-grupo">Material</div>
+          <div class="app-linha"><span>Blocos de concreto</span><b>R$ 1.240,00</b></div>
+          <div class="app-linha"><span>Cimento e areia</span><b>R$ 860,00</b></div>
+          <div class="app-linha"><span>Ferragem e amarração</span><b>R$ 540,00</b></div>
+          <div class="app-subtotal"><span>Material separado</span><span>R$ 2.640,00</span></div>
+          <div class="app-grupo">Mão de obra</div>
+          <div class="app-linha"><span>Pedreiro + ajudante (5 dias)</span><b>R$ 2.800,00</b></div>
+          <div class="app-total">
+            <div><small>Total da obra</small><span class="valor">R$ 5.440,00</span></div>
+            <div aria-hidden="true" style="font-size:1.5rem">🧱</div>
+          </div>
+          <div class="app-enviar">Enviar orçamento no WhatsApp</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="frase-virada">Quando o cliente vê <span class="destaque">o trabalho por trás do preço</span>, ele para de pechinchar.</div>
+
+    <button class="btn" data-ir="pergunta-6">CONTINUAR O TESTE →</button>
+    <p class="micro">Faltam só <b>3 perguntas</b> para o seu resultado</p>
+    <p class="nota-honesta">Ronaldo é um personagem criado para ilustrar a situação de muitos pedreiros. Os orçamentos acima são exemplos de como o aplicativo monta o documento.</p>
+  </div>
+</section>
+
+<!-- ============ 5. CARREGANDO ============ -->
+<section class="tela" id="tela-carregando">
+  <div class="wrap carregando">
+    <div class="girando" aria-hidden="true"></div>
+    <h2>Analisando suas respostas…</h2>
+    <ul class="checklist" id="checklist">
+      <li><span class="marca">✓</span> Conferindo seu jeito de orçar hoje</li>
+      <li><span class="marca">✓</span> Calculando o que escapa em cada obra</li>
+      <li><span class="marca">✓</span> Somando a perda por mês e por ano</li>
+      <li><span class="marca">✓</span> Montando seu diagnóstico</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 6. DIAGNÓSTICO ============ -->
+<section class="tela" id="tela-diagnostico">
+  <div class="wrap">
+    <div class="diag-topo">
+      <span class="selo"><span class="ponto"></span> SEU DIAGNÓSTICO</span>
+      <h2>É mais ou menos isso que fica na mesa nas suas obras</h2>
+      <p id="diag-resumo">Com base nas suas respostas, o dinheiro escapa principalmente no orçamento feito sem detalhe.</p>
+    </div>
+
+    <div class="diag-numeros">
+      <div class="diag-num"><div><small>Você pode estar perdendo</small><b>por obra</b></div><span class="faixa" id="diag-obra">R$ —</span></div>
+      <div class="diag-num"><div><small>Isso vira, em média,</small><b>por mês</b></div><span class="faixa" id="diag-mes">R$ —</span></div>
+      <div class="diag-num ano"><div><small>E no fim de</small><b>1 ano de trabalho</b></div><span class="faixa" id="diag-ano">R$ —</span></div>
+    </div>
+
+    <h3 class="bloco">Onde o dinheiro escapa</h3>
+    <div class="escape" id="escape"></div>
+
+    <p class="estimativa">Valores estimados a partir das suas respostas (quantidade de obras, valor médio, jeito de orçar e pechincha). É uma estimativa para você enxergar o tamanho do problema — não é uma promessa de ganho.</p>
+
+    <div style="margin-top:26px">
+      <button class="btn btn-verde" data-ir="tela-oferta">QUERO PARAR DE PERDER ESSE DINHEIRO →</button>
+      <p class="micro">Veja como o aplicativo monta o orçamento por você</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 + 8. DEMONSTRAÇÃO E OFERTA ============ -->
+<section class="tela oferta" id="tela-oferta">
+  <div class="wrap">
+
+    <div class="secao revelar">
+      <h2>Orçamento profissional em 3 passos</h2>
+      <p class="intro">Sem planilha, sem papel, sem ficar horas fazendo conta depois do dia de obra.</p>
+      <div class="passos">
+        <div class="passo"><div class="numero">1</div><div>
+          <h3>Abra o aplicativo e escolha o serviço</h3>
+          <p>Alvenaria, reboco, contrapiso, revestimento, pintura e os serviços mais comuns já vêm prontos para você escolher.</p>
+        </div></div>
+        <div class="passo"><div class="numero">2</div><div>
+          <h3>Descreva a obra e as medidas</h3>
+          <p>Você responde perguntas guiadas sobre a obra — pode digitar ou ditar pelo teclado do próprio celular, falando as medidas em voz alta.</p>
+        </div></div>
+        <div class="passo"><div class="numero">3</div><div>
+          <h3>Orçamento pronto para enviar</h3>
+          <p>O aplicativo monta o documento com material, mão de obra e margem separados, pronto para enviar ao cliente em PDF pelo WhatsApp.</p>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="secao revelar">
+      <h2>Antes e depois de orçar com detalhe</h2>
+      <p class="intro">O serviço é o mesmo. O que muda é como o cliente enxerga o seu preço.</p>
+      <div class="antes-depois">
+        <div class="ad-card antes">
+          <h3>❌ Antes: preço seco no WhatsApp</h3>
+          <ul>
+            <li>“Faço por R$ 5 mil” — sem explicar nada</li>
+            <li>Cliente compara só o número e pechincha</li>
+            <li>Material esquecido sai do seu bolso</li>
+            <li>Combinado só de boca, confusão depois</li>
+          </ul>
+        </div>
+        <div class="ad-card depois">
+          <h3>✅ Depois: orçamento detalhado</h3>
+          <ul>
+            <li>Cada item explicado, item por item</li>
+            <li>Cliente vê o trabalho por trás do preço</li>
+            <li>Material calculado junto, sem esquecer</li>
+            <li>Contrato e combinado por escrito</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="secao revelar">
+      <h2>Sem o aplicativo × com o Obra Lucrativa</h2>
+      <div class="comparativo">
+        <div class="comp-col sem">
+          <h3>😓 Sem o aplicativo</h3>
+          <ul>
+            <li>✕ Preço chutado de cabeça, no olho</li>
+            <li>✕ Esquece material, ajudante e imprevisto</li>
+            <li>✕ Demora para orçar e perde a obra</li>
+            <li>✕ Cliente pechincha porque não vê detalhe</li>
+            <li>✕ Fecha sem escrever o que entra no serviço</li>
+            <li>✕ Cliente que sumiu, sumiu para sempre</li>
+          </ul>
+        </div>
+        <div class="comp-col com">
+          <h3>🧱 Com o Obra Lucrativa</h3>
+          <ul>
+            <li>✓ <b>Orçamento detalhado</b> em cerca de 1 minuto</li>
+            <li>✓ <b>Material, mão de obra e margem</b> separados</li>
+            <li>✓ <b>Tabela de preço por metro quadrado</b> dos serviços comuns</li>
+            <li>✓ <b>Lista de material calculada</b> junto do orçamento</li>
+            <li>✓ <b>Contrato e combinado incluso</b>, sem pagar à parte</li>
+            <li>✓ <b>Recuperador de orçamentos incluso</b> para reativar cliente que sumiu</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="secao revelar">
+      <h2>Se você se reconhece aqui, o problema não é a sua mão de obra</h2>
+      <p class="intro">É o jeito de orçar. Olha os sinais:</p>
+      <div class="dor-lista">
+        <div class="dor-item"><span class="icone">🧠</span><div><b>Você cobra de cabeça</b><p>E só descobre no meio da obra que esqueceu material ou dia de ajudante.</p></div></div>
+        <div class="dor-item"><span class="icone">💬</span><div><b>O cliente pede desconto toda vez</b><p>Porque ele só vê um número seco, sem enxergar o trabalho por trás.</p></div></div>
+        <div class="dor-item"><span class="icone">👻</span><div><b>O cliente some depois do preço</b><p>Não responde, não fecha e você fica sem saber o que fazer.</p></div></div>
+        <div class="dor-item"><span class="icone">⏰</span><div><b>Você demora para mandar o orçamento</b><p>Chega cansado da obra, deixa para depois — e outro pedreiro fecha antes.</p></div></div>
+        <div class="dor-item"><span class="icone">📝</span><div><b>O combinado fica só de boca</b><p>Aí o cliente pede “só mais uma coisinha” que nunca estava no preço.</p></div></div>
+        <div class="dor-item"><span class="icone">💸</span><div><b>No fim do mês sobra pouco</b><p>Você trabalhou o mês inteiro, mas a margem escapou obra por obra.</p></div></div>
+      </div>
+    </div>
+
+    <div class="secao revelar">
+      <h2>Conheça o App Obra Lucrativa</h2>
+      <p class="intro">Feito para pedreiro que quer cobrar certo sem virar contador: você descreve a obra, o aplicativo faz a conta e monta o documento profissional.</p>
+      <div class="celular" role="img" aria-label="Exemplo de orçamento no aplicativo Obra Lucrativa: contrapiso e revestimento com material separado, mão de obra visível e total de 6 mil 980 reais">
+        <div class="tela-app">
+          <div class="app-topo">
+            <div class="marca">Obra Lucrativa</div>
+            <div class="titulo">Orçamento — Piso da sala e cozinha</div>
+            <div class="cliente">Para: Dona Cleusa · válido por 15 dias</div>
+          </div>
+          <div class="app-corpo">
+            <div class="app-grupo">Material</div>
+            <div class="app-linha"><span>Porcelanato 42 m²</span><b>R$ 2.310,00</b></div>
+            <div class="app-linha"><span>Argamassa e rejunte</span><b>R$ 620,00</b></div>
+            <div class="app-linha"><span>Cimento e areia do contrapiso</span><b>R$ 540,00</b></div>
+            <div class="app-subtotal"><span>Material separado</span><span>R$ 3.470,00</span></div>
+            <div class="app-grupo">Mão de obra</div>
+            <div class="app-linha"><span>Contrapiso + assentamento</span><b>R$ 3.150,00</b></div>
+            <div class="app-linha"><span>Margem e imprevistos</span><b>R$ 360,00</b></div>
+            <div class="app-total">
+              <div><small>Total da obra</small><span class="valor">R$ 6.980,00</span></div>
+              <div aria-hidden="true" style="font-size:1.5rem">🧱</div>
+            </div>
+            <div class="app-enviar">Enviar orçamento no WhatsApp</div>
+          </div>
+        </div>
+      </div>
+      <p class="legenda-mockup">Exemplo de orçamento montado pelo aplicativo.</p>
+    </div>
+
+    <div class="secao revelar">
+      <h2>Tudo que vem dentro</h2>
+      <p class="intro">Sem pagar à parte pelo que deveria vir junto.</p>
+      <div class="funcoes">
+        <div class="funcao"><div class="icone">🧾</div><div>
+          <h3>Orçamento profissional detalhado</h3>
+          <p>Material, mão de obra e margem separados, em documento pronto para enviar em PDF pelo WhatsApp.</p>
+        </div></div>
+        <div class="funcao"><div class="icone">📐</div><div>
+          <h3>Tabela de preço por metro quadrado</h3>
+          <p>Alvenaria, reboco, contrapiso, revestimento e pintura com referência de preço por m², para você não chutar o metro.</p>
+        </div></div>
+        <div class="funcao"><div class="icone">🛒</div><div>
+          <h3>Lista de material calculada</h3>
+          <p>Cimento, areia, tijolo e bloco estimados junto do orçamento, para comprar ou mandar a lista sem esquecer nada.</p>
+        </div></div>
+        <div class="funcao"><div class="icone">✍️</div><div>
+          <h3>Contrato e combinado<span class="etiqueta-incluso">Incluso</span></h3>
+          <p>Documento simples com o que entra no serviço, prazo e forma de pagamento — para acabar com o “só mais uma coisinha” de graça.</p>
+        </div></div>
+        <div class="funcao"><div class="icone">🔁</div><div>
+          <h3>Recuperador de orçamentos<span class="etiqueta-incluso">Incluso</span></h3>
+          <p>Mensagem pronta para reativar o cliente que recebeu o orçamento e sumiu, sem parecer que você está implorando.</p>
+        </div></div>
+        <div class="funcao"><div class="icone">📱</div><div>
+          <h3>Funciona no seu celular</h3>
+          <p>Sem instalar programa pesado e sem precisar de computador: abre, descreve a obra e envia.</p>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="secao revelar">
+      <div class="preco-card">
+        <h2>Quanto vale parar de perder em cada obra?</h2>
+        <div class="stack-linha"><span>🧱 App Obra Lucrativa — orçamentos ilimitados</span><span class="valor-riscado">R$ 147</span></div>
+        <div class="stack-linha"><span>✍️ Contrato e combinado (incluso)</span><span class="valor-riscado">R$ 47</span></div>
+        <div class="stack-linha"><span>🔁 Recuperador de orçamentos (incluso)</span><span class="valor-riscado">R$ 47</span></div>
+        <div class="stack-linha"><span>📐 Tabela de preço por metro quadrado</span><span class="valor-riscado">R$ 37</span></div>
+        <div class="stack-linha"><span>🛒 Lista de material calculada</span><span class="valor-riscado">R$ 37</span></div>
+        <div class="stack-total"><span>Valor total</span><span class="valor-riscado">R$ 315</span></div>
+        <div class="preco-final">
+          <small>Hoje, pagamento único de</small>
+          <div class="preco">R$ 37</div>
+          <p>Sem mensalidade. Paga uma vez, usa em todas as obras.</p>
+        </div>
+        <a class="btn btn-verde compra" href="__CHECKOUT_URL__">QUERO O APP OBRA LUCRATIVA →</a>
+        <p class="micro"><b>Pagamento único</b> · acesso imediato após a confirmação · garantia de 15 dias</p>
+      </div>
+    </div>
+
+    <div class="secao revelar">
+      <div class="garantia">
+        <div class="escudo" aria-hidden="true">🛡️</div>
+        <div>
+          <h3>Garantia de 15 dias</h3>
+          <p>Use o aplicativo nas suas obras por 15 dias. Se não fizer sentido para você, é só pedir o reembolso dentro do prazo e devolvemos os R$ 37 — sem burocracia e sem pergunta difícil.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="secao revelar">
+      <h2>Perguntas frequentes</h2>
+      <div class="faq" id="faq">
+        <div class="faq-item"><button class="faq-pergunta">Preciso saber mexer bem no celular?<span class="mais">+</span></button>
+          <div class="faq-resposta"><p>Não. O aplicativo faz perguntas guiadas, uma de cada vez, do mesmo jeito que você responderia para um cliente. Se você usa WhatsApp, consegue usar o Obra Lucrativa.</p></div></div>
+        <div class="faq-item"><button class="faq-pergunta">O pagamento é mensal?<span class="mais">+</span></button>
+          <div class="faq-resposta"><p>Não. São R$ 37 em pagamento único, sem mensalidade. Você paga uma vez e usa em quantas obras quiser.</p></div></div>
+        <div class="faq-item"><button class="faq-pergunta">Como recebo o acesso depois de pagar?<span class="mais">+</span></button>
+          <div class="faq-resposta"><p>Logo após a confirmação do pagamento, você recebe as instruções de acesso no e-mail e no WhatsApp informados na compra.</p></div></div>
+        <div class="faq-item"><button class="faq-pergunta">O contrato e o recuperador são cobrados à parte?<span class="mais">+</span></button>
+          <div class="faq-resposta"><p>Não. Contrato e combinado e recuperador de orçamentos já vêm inclusos nos R$ 37, junto com a tabela por metro quadrado e a lista de material.</p></div></div>
+        <div class="faq-item"><button class="faq-pergunta">Serve para quais tipos de serviço?<span class="mais">+</span></button>
+          <div class="faq-resposta"><p>Para os serviços mais comuns de obra: alvenaria, reboco, contrapiso, revestimento, pintura, muros, reformas de banheiro e cozinha, entre outros. Você descreve a obra e ajusta os itens do seu jeito.</p></div></div>
+        <div class="faq-item"><button class="faq-pergunta">E se eu não gostar?<span class="mais">+</span></button>
+          <div class="faq-resposta"><p>Você tem 15 dias de garantia. Se não fizer sentido para o seu trabalho, peça o reembolso dentro do prazo e devolvemos o valor pago.</p></div></div>
+        <div class="faq-item"><button class="faq-pergunta">O orçamento sai com a minha cara ou genérico?<span class="mais">+</span></button>
+          <div class="faq-resposta"><p>Você informa seu nome, o nome do cliente e os itens da obra. O documento sai organizado com material, mão de obra e total, pronto para enviar pelo WhatsApp.</p></div></div>
+      </div>
+    </div>
+
+    <div class="secao revelar" style="text-align:center">
+      <h2>Cada obra orçada de cabeça é dinheiro que fica na mesa</h2>
+      <p class="intro">Por menos do que um dia de ajudante, você passa a orçar com detalhe em todas as obras — com contrato e recuperador inclusos.</p>
+      <a class="btn compra" href="__CHECKOUT_URL__">QUERO ORÇAR COMO PROFISSIONAL →</a>
+      <p class="micro"><b>R$ 37 pagamento único</b> · garantia de 15 dias</p>
+    </div>
+
+    <p class="rodape">App Obra Lucrativa · Orçamento profissional para pedreiros<br>
+    Os valores do diagnóstico são estimativas calculadas das suas respostas e não representam promessa de ganho.</p>
+  </div>
+</section>
+
+<!-- barra fixa de compra (só na oferta) -->
+<div class="barra-fixa" id="barra-fixa">
+  <div class="interno">
+    <div class="preco-mini"><small>Pagamento único</small><b>R$ 37</b></div>
+    <a class="btn btn-verde compra" href="__CHECKOUT_URL__">QUERO AGORA →</a>
+  </div>
+</div>
+
+<noscript>
+  <div style="max-width:560px;margin:0 auto;padding:20px 18px;text-align:center;color:#4a5468">
+    <p><b>O teste interativo precisa do roteiro da página ativado no navegador.</b><br>
+    Mas você pode ir direto para a oferta completa acima e garantir o App Obra Lucrativa por R$ 37, com garantia de 15 dias.</p>
+  </div>
+</noscript>
+
+<script>
+document.documentElement.classList.add('js');
+
+/* ===== Troque aqui pelo endereço real da página de pagamento ===== */
+const CHECKOUT_URL = "__CHECKOUT_URL__";
+document.querySelectorAll('a.compra').forEach(a => { a.href = CHECKOUT_URL; });
+
+/* ===== Perguntas aprovadas (texto exato da modelagem) ===== */
+const PERGUNTAS = [
+  { texto:"Você é pedreiro há quanto tempo?", opcoes:[
+    ["🌱","Menos de 1 ano"],["🧱","1 a 3 anos"],["🔨","3 a 10 anos"],["🏆","+10 anos"]]},
+  { texto:"Como você passa o preço da obra hoje?", opcoes:[
+    ["💬","Mando o valor pelo WhatsApp"],["📄","Escrevo no papel"],["🧠","Faço de cabeça mesmo"],["📊","Uso planilha ou aplicativo"]]},
+  { texto:"O que acontece quando você passa o preço pro cliente?", opcoes:[
+    ["🏷️","Ele pede desconto"],["👻","Ele some e não responde"],["⚖️","Ele diz que o outro faz mais barato"],["✅","Ele aceita na hora"]]},
+  { texto:"Com que frequência o cliente tenta pechinchar?", opcoes:[
+    ["😓","Toda vez"],["😐","Às vezes"],["😌","Raramente"]]},
+  { texto:"O que você mais quer melhorar?", opcoes:[
+    ["💸","Parar de perder dinheiro nas obras"],["⚡","Fazer orçamento mais rápido"],["👔","Passar mais profissionalismo"],["🤝","Fechar mais obras"]]},
+  { texto:"Quanto tempo você demora pra fazer um orçamento?", opcoes:[
+    ["⚡","Menos de 5 minutos"],["🕐","Uns 30 minutos"],["🐌","Mais de 1 hora"]]},
+  { texto:"Quantas obras você faz por mês, em média?", opcoes:[
+    ["🧱","1 obra"],["🏠","2 a 4 obras"],["🏗️","Mais de 4 obras"]]},
+  { texto:"Qual o valor médio de uma obra sua?", opcoes:[
+    ["💵","Até R$ 5 mil"],["💰","De R$ 5 mil a R$ 15 mil"],["🏦","Mais de R$ 15 mil"]]}
+];
+
+const respostas = new Array(8).fill(null);
+const historico = ['tela-capa'];
+const caixaPerguntas = document.getElementById('perguntas');
+
+PERGUNTAS.forEach((p, i) => {
+  const n = i + 1;
+  const secao = document.createElement('section');
+  secao.className = 'tela';
+  secao.id = 'pergunta-' + n;
+  secao.innerHTML =
+    '<div class="wrap">' +
+      '<div class="progresso-topo">' +
+        '<button class="btn-voltar" data-voltar aria-label="Voltar">←</button>' +
+        '<span class="progresso-texto">Pergunta ' + n + ' de 8</span>' +
+      '</div>' +
+      '<div class="barra"><div style="width:' + (n / 8 * 100) + '%"></div></div>' +
+      '<h2 class="pergunta">' + p.texto + '</h2>' +
+      '<div class="opcoes">' +
+        p.opcoes.map((o, j) =>
+          '<button class="opcao" data-pergunta="' + i + '" data-opcao="' + j + '">' +
+            '<span class="icone" aria-hidden="true">' + o[0] + '</span>' + o[1] +
+            '<span class="seta" aria-hidden="true">›</span></button>'
+        ).join('') +
+      '</div>' +
+    '</div>';
+  caixaPerguntas.appendChild(secao);
+});
+
+function mostrar(id, empilhar = true) {
+  document.querySelectorAll('.tela').forEach(t => t.classList.toggle('ativa', t.id === id));
+  if (empilhar && historico[historico.length - 1] !== id) historico.push(id);
+  document.getElementById('barra-fixa').classList.toggle('visivel', id === 'tela-oferta');
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  if (id === 'tela-oferta') observarRevelar();
+}
+
+document.addEventListener('click', e => {
+  const ir = e.target.closest('[data-ir]');
+  if (ir) { mostrar(ir.dataset.ir); return; }
+  if (e.target.closest('[data-voltar]')) {
+    if (historico.length > 1) { historico.pop(); mostrar(historico[historico.length - 1], false); }
+    return;
+  }
+  const op = e.target.closest('.opcao');
+  if (op) {
+    const i = +op.dataset.pergunta;
+    respostas[i] = +op.dataset.opcao;
+    op.parentElement.querySelectorAll('.opcao').forEach(o => o.classList.remove('escolhida'));
+    op.classList.add('escolhida');
+    setTimeout(() => {
+      if (i === 4) mostrar('tela-historia');            // depois da P5: história
+      else if (i === 7) iniciarCarregamento();          // depois da P8: análise
+      else mostrar('pergunta-' + (i + 2));
+    }, 260);
+  }
+});
+
+/* ===== Carregando com lista de conferência animada ===== */
+function iniciarCarregamento() {
+  mostrar('tela-carregando');
+  const itens = document.querySelectorAll('#checklist li');
+  itens.forEach(li => li.classList.remove('feito'));
+  itens.forEach((li, i) => setTimeout(() => li.classList.add('feito'), 450 * (i + 1)));
+  setTimeout(() => { montarDiagnostico(); mostrar('tela-diagnostico'); }, 450 * itens.length + 700);
+}
+
+/* ===== Diagnóstico calculado das respostas (P7 × P8, ajustes P2/P4/P6) ===== */
+function formatar(v) {
+  return 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+}
+function arredondar50(v) { return Math.max(50, Math.round(v / 50) * 50); }
+
+function montarDiagnostico() {
+  const obrasMes = [1, 3, 5][respostas[6] ?? 1];              // P7
+  const valorObra = [3500, 10000, 18000][respostas[7] ?? 1];  // P8
+  let taxa = 0.055;                                            // base estimada
+  taxa += [0.0075, 0.01, 0.015, 0][respostas[1] ?? 2];         // P2: jeito de orçar
+  taxa += [0.01, 0.005, 0][respostas[3] ?? 0];                 // P4: pechincha
+  const perdaBaixa = arredondar50(valorObra * (taxa - 0.015));
+  const perdaAlta  = arredondar50(valorObra * (taxa + 0.015));
+
+  document.getElementById('diag-obra').textContent = formatar(perdaBaixa) + ' a ' + formatar(perdaAlta);
+  document.getElementById('diag-mes').textContent  = formatar(perdaBaixa * obrasMes) + ' a ' + formatar(perdaAlta * obrasMes);
+  document.getElementById('diag-ano').textContent  = formatar(perdaBaixa * obrasMes * 12) + ' a ' + formatar(perdaAlta * obrasMes * 12);
+
+  const jeitos = ['mandando o valor seco pelo WhatsApp','escrevendo no papel','cobrando de cabeça','usando planilha ou aplicativo'];
+  document.getElementById('diag-resumo').textContent =
+    'Você faz em média ' + (obrasMes === 1 ? '1 obra' : obrasMes + ' obras') + ' por mês, ' +
+    jeitos[respostas[1] ?? 2] + '. É nesse caminho que o dinheiro escapa:';
+
+  /* onde escapa — pesos ajustados por P2 (método), P4 (pechincha) e P6 (demora) */
+  let pesos = [
+    ['🧱 Material esquecido', 32, 'Cimento, areia, bloco ou acabamento que não entrou na conta e sai do seu bolso.'],
+    ['👷 Mão de obra sem margem', 30, 'Preço fechado sem margem: qualquer desconto na pechincha sai direto do seu ganho.'],
+    ['🆓 Imprevisto de graça', 20, 'Dia de ajudante a mais, retrabalho e “só mais uma coisinha” absorvidos sem estar no preço.'],
+    ['⏰ Obra perdida por demora', 18, 'Orçamento que demora é obra que outro fecha primeiro.']
+  ];
+  if (respostas[1] === 2) pesos[0][1] += 8;          // de cabeça: esquece mais material
+  if (respostas[3] === 0) pesos[1][1] += 8;          // pechincha toda vez: margem some
+  if (respostas[5] === 2) pesos[3][1] += 10;         // demora mais de 1 hora
+  if (respostas[5] === 0) pesos[3][1] -= 6;          // orça rápido
+  const soma = pesos.reduce((s, p) => s + p[1], 0);
+  const caixa = document.getElementById('escape');
+  caixa.innerHTML = pesos.map(p => {
+    const pct = Math.round(p[1] / soma * 100);
+    return '<div class="escape-item"><div class="rotulo"><span>' + p[0] + '</span><span>' + pct + '%</span></div>' +
+      '<div class="escape-barra"><div data-largura="' + pct + '"></div></div><p>' + p[2] + '</p></div>';
+  }).join('');
+  requestAnimationFrame(() => setTimeout(() => {
+    caixa.querySelectorAll('[data-largura]').forEach(b => b.style.width = b.dataset.largura + '%');
+  }, 80));
+}
+
+/* ===== Perguntas frequentes animadas ===== */
+document.querySelectorAll('.faq-item').forEach(item => {
+  const botao = item.querySelector('.faq-pergunta');
+  const resposta = item.querySelector('.faq-resposta');
+  botao.addEventListener('click', () => {
+    const aberta = item.classList.toggle('aberta');
+    resposta.style.maxHeight = aberta ? resposta.scrollHeight + 'px' : '0';
+  });
+});
+
+/* ===== Animação ao rolar ===== */
+let observador = null;
+function observarRevelar() {
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('.revelar').forEach(el => el.classList.add('visivel'));
+    return;
+  }
+  if (!observador) {
+    observador = new IntersectionObserver(entradas => {
+      entradas.forEach(en => { if (en.isIntersecting) { en.target.classList.add('visivel'); observador.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+  }
+  document.querySelectorAll('.revelar:not(.visivel)').forEach(el => observador.observe(el));
+}
+</script>
+</body>
+</html>
