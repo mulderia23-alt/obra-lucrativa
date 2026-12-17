@@ -247,6 +247,58 @@ html:not(.js) .revelar{opacity:1;transform:none}
 html:not(.js) .barra-fixa{display:none}
 html:not(.js) .faq-resposta{max-height:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}.revelar{opacity:1;transform:none}}
+
+/* ===== Cena animada do app (molde do concorrente: 4 cenas, foto cheia, cartão embaixo) ===== */
+.cena{position:relative;width:min(400px,100%);margin:8px auto;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:#232a31;box-shadow:0 22px 46px -16px rgba(30,35,40,.55);user-select:none}
+.cena::before{content:"";position:absolute;inset:0 0 auto;height:84px;z-index:3;background:linear-gradient(rgba(0,0,0,.36),transparent)}
+.cena-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden}
+.cena-foto.on{opacity:1;visibility:visible;z-index:2;transition:opacity .9s ease;animation:cenaZoom 5.4s linear forwards}
+.cena-foto.antes{opacity:1;visibility:visible;z-index:1;animation:cenaZoom 5.4s linear forwards}
+@keyframes cenaZoom{from{transform:scale(1.01)}to{transform:scale(1.1)}}
+.cena-barras{position:absolute;z-index:5;top:10px;left:12px;right:12px;display:flex;gap:4px}
+.cena-barras i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.42);overflow:hidden;position:relative}
+.cena-barras i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:0 50%}
+.cena-barras i.feito::after{transform:none}
+.cena-barras i.on::after{animation:cenaBarra var(--dura,3.8s) linear forwards}
+@keyframes cenaBarra{to{transform:none}}
+.cena-cap{position:absolute;inset:0;z-index:4;padding:28px 12px 12px;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.cena-cap.on{opacity:1;visibility:visible;transition:opacity .3s}
+.cena-cap.centro{justify-content:center;align-items:center}
+.vem{opacity:0;visibility:hidden;transform:translateY(10px) scale(.96)}
+.vem.veio{opacity:1;visibility:inherit;transform:none;transition:opacity .35s ease-out,transform .42s cubic-bezier(.2,.9,.3,1.2)}
+.cena.zera .vem{transition:none!important}
+.cartao{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.32);text-align:left}
+.cartao-topo{background:#1e2328;color:#fff;padding:8px 11px;font-weight:800;font-size:.82rem;display:flex;gap:6px;align-items:center}
+.cartao-topo::before{content:"";width:14px;height:10px;background:repeating-linear-gradient(45deg,#f5b301 0 5px,#1e2328 5px 10px);border-radius:2px}
+.cartao-corpo{padding:10px 12px 12px}
+.cartao-serv{display:flex;justify-content:space-between;align-items:baseline;font-size:.95rem}
+.cartao-serv span{color:#6b7684;font-size:.8rem;font-weight:600}
+.cartao-tit{font-weight:700;font-size:.88rem;margin:6px 0 8px}
+.faixas{display:flex;gap:8px}
+.faixa{flex:1;background:#f4f1ea;border-radius:10px;padding:8px 6px;text-align:center}
+.faixa span{display:block;font-size:.66rem;font-weight:800;letter-spacing:.06em;color:#6b7684;text-transform:uppercase}
+.faixa b{font-size:1.12rem;font-weight:900}
+.faixa small{font-size:.68rem;color:#6b7684}
+.faixa.justo{background:#fff0bf;outline:2px solid #f5b301}
+.orc-pra{display:flex;justify-content:space-between;font-size:.8rem;color:#6b7684;padding:8px 12px 2px}
+.orc-pra b{color:#1e2328}.orc-pra .pronto{color:#1c8a3e;font-weight:800}
+.orc-l{display:flex;justify-content:space-between;align-items:baseline;padding:5px 12px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.orc-l small{color:#6b7684;font-weight:600}
+.orc-mat{margin:3px 8px 0;background:#fff4d2;border-radius:9px;padding:6px 9px}
+.orc-total{display:flex;justify-content:space-between;align-items:center;background:#1e2328;color:#fff;padding:9px 12px;margin-top:8px;font-weight:800;letter-spacing:.05em}
+.orc-total b{font-size:1.45rem;color:#f5b301;font-weight:900}
+.zap{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:.92rem;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.25);text-align:left}
+.msg.eu{align-self:flex-end;background:#d9f8c4;display:flex;gap:9px;align-items:center}
+.msg.ela{align-self:flex-start;background:#fff}
+.msg .pdf{background:#e5484d;color:#fff;font-weight:900;font-size:.68rem;padding:7px 6px;border-radius:6px}
+.msg small{display:block;color:#5b6b5b;font-weight:600}
+.msg em{color:#1c8a3e;font-style:normal;font-size:.75rem}
+.digitando i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#9aa5b1;margin-right:3px;animation:dig 1s infinite}
+.digitando i:nth-child(2){animation-delay:.15s}.digitando i:nth-child(3){animation-delay:.3s}
+@keyframes dig{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.selo{background:#fff;border-radius:999px;padding:13px 20px;font-weight:900;font-size:1.02rem;box-shadow:0 10px 26px rgba(0,0,0,.32);display:flex;gap:9px;align-items:center}
+.selo .ok{background:#1c8a3e;color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -418,7 +470,7 @@ html:not(.js) .faq-resposta{max-height:none}
           <div class="chat-msg pdf">📕 Orçamento-Dona-Maria.pdf<br><small style="display:inline">enviado agora ✓✓</small></div>
           <div class="chat-msg cliente">👍 Fechado! Pode começar segunda?</div>
         </div>
-        <p class="legenda" style="color:#9fb0c4">Conversa ilustrativa com os números reais do exemplo do vídeo abaixo.</p>
+        <p class="legenda" style="color:#9fb0c4">Conversa ilustrativa com os números reais do exemplo abaixo.</p>
         <a class="btn compra" href="__CHECKOUT_URL__" style="margin-top:16px">QUERO O APLICATIVO →</a>
         <p class="micro" style="color:#9fb0c4">Pagamento único · sem mensalidade · garantia de 15 dias</p>
       </div>
@@ -426,46 +478,53 @@ html:not(.js) .faq-resposta{max-height:none}
 
     <div class="secao revelar">
       <h2>Veja o aplicativo funcionando, de verdade</h2>
-      <p class="intro">Vídeo real da tela do app montando um orçamento completo: tabela por m², material calculado, documento, contrato e recuperador. Toque para assistir (57 segundos).</p>
-      <div class="celular" style="width:min(310px,88vw)">
-        <div class="video-caixa" id="video-caixa">
-          <video id="video-demo" src="assets/demo-app.mp4" poster="assets/demo-poster.jpg" preload="none" playsinline controls aria-label="Vídeo de demonstração do App Obra Lucrativa funcionando"></video>
-          <button class="play-grande" id="btn-play" aria-label="Assistir à demonstração do aplicativo"><span>▶</span></button>
-        </div>
-      </div>
-      <noscript><p class="legenda">Ative o roteiro da página para assistir ao vídeo, ou veja as telas do app logo abaixo.</p></noscript>
-      <p class="legenda">Gravação real do aplicativo, sem montagem. Os valores são do exemplo: mão de obra R$ 6.400 + material R$ 760, total R$ 7.676,00.</p>
-    </div>
+      <p class="intro">Quinze segundos: o preço do metro, o orçamento montado, o PDF no WhatsApp e a cliente fechando.</p>
+      <figure class="cena" id="cena" role="img" aria-label="Demonstração animada: preço por metro quadrado, orçamento de R$ 7.676,00 montado com material, PDF enviado no WhatsApp e cliente fechando">
+        <img class="cena-foto on" src="assets/cena-1.jpg" alt="" width="640" height="800">
+        <img class="cena-foto" src="assets/cena-2.jpg" alt="" width="640" height="800" loading="lazy">
+        <img class="cena-foto" src="assets/cena-3.jpg" alt="" width="640" height="800" loading="lazy">
+        <img class="cena-foto" src="assets/cena-4.jpg" alt="" width="640" height="800" loading="lazy">
+        <div class="cena-barras"><i class="on"></i><i></i><i></i><i></i></div>
 
-    <div class="secao revelar">
-      <h2>Veja como é fácil usar o <span class="marca-amarela">Obra Lucrativa</span></h2>
-      <p class="intro">Quatro passos, com as telas reais do aplicativo:</p>
-      <div class="passos">
-        <div class="passo">
-          <span class="num">1</span><small>Passo 1 de 4</small>
-          <h3>Escolha o serviço na tabela por m²</h3>
-          <p>Alvenaria, reboco, pintura e os serviços mais comuns, com preço de referência que você ajusta para a sua cidade. Nada de chutar o metro.</p>
-          <div class="celular"><img src="assets/app-02-tabela.webp" alt="Tela real da tabela de preço por metro quadrado do aplicativo" width="390" height="735" loading="lazy"></div>
+        <div class="cena-cap on" data-dura="4400">
+          <div class="cartao vem">
+            <div class="cartao-topo">Obra Lucrativa</div>
+            <div class="cartao-corpo">
+              <p class="cartao-serv"><b>Levantar muro</b><span>sua tabela</span></p>
+              <p class="cartao-tit">Quanto cobrar por m²:</p>
+              <div class="faixas">
+                <p class="faixa vem"><span>Mínimo</span><b>R$ 55<small>/m²</small></b></p>
+                <p class="faixa justo vem"><span>Justo</span><b>R$ 85<small>/m²</small></b></p>
+                <p class="faixa vem"><span>Premium</span><b>R$ 110<small>/m²</small></b></p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="passo">
-          <span class="num">2</span><small>Passo 2 de 4</small>
-          <h3>O app soma tudo, até o material</h3>
-          <p>Mão de obra, material separado, margem e desconto: o total se monta sozinho enquanto você lança os itens.</p>
-          <div class="celular"><img src="assets/app-03-totais.webp" alt="Tela real dos totais do orçamento: mão de obra, material, margem e total" width="390" height="735" loading="lazy"></div>
+
+        <div class="cena-cap" data-dura="3800">
+          <div class="cartao vem">
+            <div class="cartao-topo">Obra Lucrativa</div>
+            <p class="orc-pra"><em>Orçamento pra <b>Dona Maria</b></em><span class="pronto">✓ pronto</span></p>
+            <p class="orc-l vem"><span>Muro e pintura <small>mão de obra</small></span><b>R$ 6.400</b></p>
+            <p class="orc-l orc-mat vem"><span>🧱 Material <small>calculado</small></span><b>R$ 760</b></p>
+            <p class="orc-l vem"><span>Margem e desconto <small>na conta</small></span><b>R$ 516</b></p>
+            <p class="orc-total vem"><span>TOTAL</span><b id="cena-total" data-v="7676">R$ 7.676</b></p>
+          </div>
         </div>
-        <div class="passo">
-          <span class="num">3</span><small>Passo 3 de 4</small>
-          <h3>Confira a lista de material calculada</h3>
-          <p>Bloco, cimento, areia e tinta estimados pela metragem, para comprar ou mandar a lista pro cliente sem esquecer nada.</p>
-          <div class="celular"><img src="assets/app-05-material.webp" alt="Tela real da lista de material calculada pelo aplicativo" width="390" height="735" loading="lazy"></div>
+
+        <div class="cena-cap" data-dura="3800">
+          <div class="zap">
+            <p class="msg eu vem"><span class="pdf">PDF</span><span><b>Orçamento Dona Maria.pdf</b><small>Total R$ 7.676,00</small></span><em>✓✓</em></p>
+            <p class="msg ela digitando vem" id="cena-dig"><i></i><i></i><i></i></p>
+            <p class="msg ela vem" id="cena-resp">Fechado! Pode começar segunda? 👍</p>
+          </div>
         </div>
-        <div class="passo">
-          <span class="num">4</span><small>Passo 4 de 4</small>
-          <h3>Manda o orçamento no WhatsApp</h3>
-          <p>Documento profissional com seu nome, o nome da cliente e o total fechado. O cliente entende o preço e responde na hora.</p>
-          <div class="celular"><img src="assets/app-04-documento.webp" alt="Tela real do documento de orçamento pronto para enviar" width="390" height="735" loading="lazy"></div>
+
+        <div class="cena-cap centro" data-dura="3300">
+          <p class="selo vem"><span class="ok">✓</span>Orçamento pronto em 1 minuto</p>
         </div>
-      </div>
+      </figure>
+      <p class="legenda">Exemplo com os números reais do aplicativo: mão de obra R$ 6.400 + material R$ 760 + margem R$ 516 = R$ 7.676,00. Preços por m² de referência, editáveis por você.</p>
     </div>
 
     <div class="secao revelar">
@@ -638,7 +697,7 @@ html:not(.js) .faq-resposta{max-height:none}
         <div class="faq-item"><button class="faq-pergunta">Funciona em qualquer celular?<span class="mais">+</span></button>
           <div class="faq-resposta"><p>Sim. O aplicativo abre no navegador do celular, sem instalar programa pesado, e continua funcionando sem internet depois de aberto. Seus orçamentos ficam salvos no próprio aparelho.</p></div></div>
         <div class="faq-item"><button class="faq-pergunta">Eu não sei mexer muito com celular. Vou conseguir usar?<span class="mais">+</span></button>
-          <div class="faq-resposta"><p>Vai. São botões grandes e passos guiados: escolher o serviço, lançar a metragem e enviar. Se você usa WhatsApp, consegue usar o Obra Lucrativa — e o vídeo de demonstração nesta página mostra o caminho inteiro.</p></div></div>
+          <div class="faq-resposta"><p>Vai. São botões grandes e passos guiados: escolher o serviço, lançar a metragem e enviar. Se você usa WhatsApp, consegue usar o Obra Lucrativa — e a demonstração nesta página mostra o caminho inteiro.</p></div></div>
         <div class="faq-item"><button class="faq-pergunta">Os preços do app são os meus?<span class="mais">+</span></button>
           <div class="faq-resposta"><p>A tabela vem com preços de referência por metro quadrado e você edita cada valor para a sua cidade e o seu custo. Uma vez ajustada, ela fica salva para os próximos orçamentos.</p></div></div>
         <div class="faq-item"><button class="faq-pergunta">O contrato e o recuperador são cobrados à parte?<span class="mais">+</span></button>
@@ -827,12 +886,7 @@ function montarDiagnostico(){
   },80));
 }
 /* vídeo: toca ao clicar no play grande */
-const video=document.getElementById('video-demo'), caixaVideo=document.getElementById('video-caixa');
-document.getElementById('btn-play').addEventListener('click',()=>{
-  caixaVideo.classList.add('tocando');
-  video.play().catch(()=>{ caixaVideo.classList.remove('tocando'); });
-});
-video.addEventListener('pause',()=>{ if(video.currentTime>0 && !video.ended) caixaVideo.classList.add('tocando'); });
+
 document.querySelectorAll('.faq-item').forEach(item=>{
   const botao=item.querySelector('.faq-pergunta'), resp=item.querySelector('.faq-resposta');
   botao.addEventListener('click',()=>{
@@ -852,6 +906,64 @@ function observarRevelar(){
   }
   document.querySelectorAll('.revelar:not(.visivel)').forEach(el=>observador.observe(el));
 }
+
+/* Cena animada: 4 cenas em loop, como a do concorrente */
+(function(){
+  var cena=document.getElementById('cena'); if(!cena) return;
+  var fotos=[].slice.call(cena.querySelectorAll('.cena-foto'));
+  var caps=[].slice.call(cena.querySelectorAll('.cena-cap'));
+  var barras=[].slice.call(cena.querySelectorAll('.cena-barras i'));
+  var total=document.getElementById('cena-total');
+  var DURA=caps.map(function(c){return Number(c.getAttribute('data-dura'))||3800});
+  barras.forEach(function(b,i){b.style.setProperty('--dura',DURA[i]+'ms')});
+  var timers=[],atual=-1;
+  function depois(f,ms){timers.push(setTimeout(f,ms))}
+  function vem(el){if(el)el.classList.add('veio')}
+  function roteiro(n,cap){
+    if(n===0){ vem(cap.querySelector('.cartao'));
+      [].slice.call(cap.querySelectorAll('.faixa')).forEach(function(f,i){depois(function(){vem(f)},750+i*380)}); }
+    if(n===1){ if(total)total.textContent='R$ 0'; vem(cap.querySelector('.cartao'));
+      [].slice.call(cap.querySelectorAll('.orc-l')).forEach(function(l,i){depois(function(){vem(l)},650+i*300)});
+      depois(function(){ vem(cap.querySelector('.orc-total'));
+        var alvo=7676,ini=Date.now();
+        var iv=setInterval(function(){var p=Math.min(1,(Date.now()-ini)/700);
+          total.textContent='R$ '+Math.round(alvo*(1-Math.pow(1-p,3))).toLocaleString('pt-BR');
+          if(p>=1)clearInterval(iv)},40); timers.push(iv); },1600); }
+    if(n===2){ depois(function(){vem(cap.querySelector('.msg.eu'))},300);
+      depois(function(){vem(document.getElementById('cena-dig'))},1100);
+      depois(function(){var d=document.getElementById('cena-dig');d.style.display='none';vem(document.getElementById('cena-resp'))},2200); }
+    if(n===3){ depois(function(){vem(cap.querySelector('.selo'))},400); }
+  }
+  function mostrar(n){
+    timers.forEach(function(t){clearTimeout(t);clearInterval(t)}); timers=[];
+    var antes=atual; atual=n;
+    cena.classList.add('zera');
+    [].slice.call(caps[n].querySelectorAll('.vem')).forEach(function(e){e.classList.remove('veio')});
+    var dig=document.getElementById('cena-dig'); if(dig)dig.style.display='';
+    void cena.offsetWidth; cena.classList.remove('zera');
+    if(antes>=0&&antes!==n){fotos[antes].classList.add('antes');fotos[antes].classList.remove('on');
+      var velha=fotos[antes]; depois(function(){velha.classList.remove('antes')},1000);}
+    fotos[n].classList.add('on');
+    caps.forEach(function(c,i){c.classList.toggle('on',i===n)});
+    barras.forEach(function(b,i){b.classList.remove('on');b.classList.toggle('feito',i<n)});
+    void cena.offsetWidth; barras[n].classList.add('on');
+    roteiro(n,caps[n]);
+    depois(function(){mostrar((n+1)%caps.length)},DURA[n]);
+  }
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    fotos.forEach(function(f,i){f.classList.toggle('on',i===1)});
+    caps.forEach(function(c,i){c.classList.toggle('on',i===1)});
+    [].slice.call(caps[1].querySelectorAll('.vem')).forEach(vem); return;
+  }
+  var visivel=false,ligado=false;
+  function conferir(){var deve=visivel&&document.visibilityState==='visible';
+    if(deve&&!ligado){ligado=true;mostrar(0)}
+    if(!deve&&ligado){ligado=false;timers.forEach(function(t){clearTimeout(t);clearInterval(t)});timers=[];atual=-1}}
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){visivel=e[0].isIntersecting;conferir()},{threshold:.25}).observe(cena);
+  } else {visivel=true}
+  document.addEventListener('visibilitychange',conferir); conferir();
+})();
 </script>
 </body>
 </html>
